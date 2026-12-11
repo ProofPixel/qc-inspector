@@ -2414,9 +2414,11 @@ X.B(E,Y);return E}return J}())
 
   /* ---------- profile / bg compare ---------- */
   QC.profileMatches = function (required, detected) {
-    const r = normName(required), d = normName(detected);
+    const raw = String(detected || '').trim(), r = normName(required), d = normName(raw);
     if (!r) return true;
     if (!d) return false;
+    // For an sRGB rule, a profile name ending in .icc is explicitly considered wrong per QC policy.
+    if (r.includes('srgb') && /\.icc$/i.test(raw)) return false;
     return d.includes(r) || (r === 'adobergb' && d.includes('adobergb1998'));
   };
 
